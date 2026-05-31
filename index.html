@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia Biología 2° Medio | Estudio Interactivo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #2b1b54, #1a3b5c);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(30, 20, 60, 0.7);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    h1, h2, h3 { text-align: center; margin-bottom: 15px; }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffe259, #ffa751);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+    .subtitle { text-align: center; color: #ccc; margin-bottom: 25px; }
+    button {
+      font-family: inherit;
+      background: rgba(60, 50, 100, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 14px 28px;
+      margin: 8px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      white-space: normal;
+      word-break: break-word;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+    .quiz-layout { display: flex; gap: 25px; align-items: flex-start; margin: 20px 0; }
+    .question-area { flex: 1; }
+    .progress-bar-container {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; margin: 15px 0; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #ffcc00, #ff9d00); border-radius: 10px; transition: width 0.4s ease;
+    }
+    .question-box {
+      background: rgba(0, 0, 0, 0.25); border-radius: 20px; padding: 25px; font-size: 1.2rem; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .option-btn {
+      background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: left; padding: 16px 20px; border-radius: 16px; font-size: 1rem; cursor: pointer;
+      transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; font-weight: 500;
+      white-space: normal; word-break: break-word; background: rgba(60, 50, 100, 0.4);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2); border-color: #ffcc00; transform: scale(1.02);
+    }
+    .option-btn .option-letter {
+      background: rgba(255,255,255,0.2); border-radius: 50%; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+    }
+    .option-btn.correct { background: #2e7d32; border-color: #4caf50; color: white; }
+    .option-btn.incorrect { background: #b71c1c; border-color: #e53935; color: white; }
+    .option-btn:disabled { cursor: default; opacity: 0.8; }
+    .progress {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; flex-wrap: wrap; gap: 10px;
+    }
+    .timer { background: rgba(0,0,0,0.4); padding: 8px 18px; border-radius: 30px; font-size: 1rem; display: flex; align-items: center; gap: 5px; }
+    .explanation {
+      background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: 16px; margin-top: 18px;
+      line-height: 1.6; font-size: 0.95rem; border-left: 5px solid #ffcc00; animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .score-final { font-size: 3rem; text-align: center; margin: 20px 0; font-weight: 700; }
+    .hidden { display: none; }
+    .review-list { max-height: 300px; overflow-y: auto; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: left; margin-top: 15px; }
+    .review-item { margin-bottom: 10px; font-size: 0.9rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .snoopy-container { width: 130px; text-align: center; flex-shrink: 0; }
+    .snoopy-avatar { font-size: 4.5rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; transition: transform 0.3s; }
+    .snoopy-avatar.happy { animation: bounce 0.5s ease; }
+    @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .speech-bubble {
+      position: relative; background: white; color: #1e3c72; border-radius: 20px; padding: 10px 14px;
+      margin-top: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3); word-break: break-word;
+    }
+    .speech-bubble::after {
+      content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      border: 12px solid transparent; border-bottom-color: white;
+    }
+    #next-btn {
+      background: linear-gradient(135deg, #ffcc00, #ff9d00); color: #1a1a2e; border: none;
+      font-weight: 700; margin-top: 18px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    #next-btn:hover { background: linear-gradient(135deg, #ffd633, #ffb347); }
+    .medal { font-size: 4rem; animation: float 2s ease-in-out infinite; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 20px 15px; border-radius: 20px; }
+      h1 { font-size: 1.8rem; }
+      .quiz-layout { flex-direction: column; gap: 15px; }
+      .snoopy-container { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; }
+      .snoopy-avatar { font-size: 2.5rem; }
+      .speech-bubble { font-size: 0.8rem; padding: 6px 10px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option-btn { padding: 12px 15px; font-size: 0.9rem; }
+      .option-btn .option-letter { width: 25px; height: 25px; font-size: 0.85rem; }
+      .question-box { padding: 15px; font-size: 1rem; }
+      .progress { font-size: 0.9rem; }
+      .timer { padding: 5px 12px; font-size: 0.9rem; }
+      button { padding: 12px 20px; font-size: 0.9rem; }
+      .menu-buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="subject-screen">
+    <h1>🧬 Biología</h1>
+    <p class="subtitle">2° Medio · Chile</p>
+    <p style="text-align:center; margin-bottom:10px;">Elige un tema (20 preguntas aleatorias):</p>
+    <div class="menu-buttons" id="topic-buttons"></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress">
+      <span id="question-counter">Pregunta 1/20</span>
+      <span class="timer">⏳ <span id="timer-display">20s</span></span>
+      <span id="score-display">⭐ 0</span>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar" style="width: 0%;"></div></div>
+    <div class="quiz-layout">
+      <div class="question-area">
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="feedback" class="hidden explanation"></div>
+        <button id="next-btn" class="hidden" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+      <div class="snoopy-container">
+        <div class="snoopy-avatar" id="snoopy-emoji">🐶</div>
+        <div class="speech-bubble" id="snoopy-message">¡Tú puedes!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="medal" id="medal-emoji">🏅</div>
+    <h2>¡Prueba terminada!</h2>
+    <div class="score-final" id="final-score">0/20</div>
+    <p style="text-align:center" id="result-message"></p>
+    <button onclick="showReview()">📋 Revisar respuestas</button>
+    <div id="review-container" class="review-list hidden"></div>
+    <button onclick="restartGame()">🔄 Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+  var topics = [
+    {
+      name: "Genética Mendeliana",
+      questions: [
+        { question: "¿Qué organismo utilizó Mendel para sus experimentos?", options: ["Plantas de arvejas", "Ratones", "Humanos", "Bacterias"], correct: 0, explanation: "Mendel estudió la herencia en Pisum sativum, observando características como color y forma de la semilla." },
+        { question: "Un alelo dominante:", options: ["Se expresa aunque esté en dosis simple", "Solo se expresa en homocigosis", "Nunca se expresa", "Es recesivo"], correct: 0, explanation: "Enmascara al alelo recesivo; basta una copia para que manifieste el fenotipo." },
+        { question: "El genotipo heterocigoto tiene:", options: ["Dos alelos diferentes", "Dos alelos iguales", "Un solo alelo", "Solo genes recesivos"], correct: 0, explanation: "Ejemplo: Aa (un alelo dominante y uno recesivo)." },
+        { question: "La segunda ley de Mendel (segregación independiente) se aplica a:", options: ["Genes ubicados en cromosomas distintos", "Genes ligados", "Un solo carácter", "Herencia mitocondrial"], correct: 0, explanation: "Los alelos de genes diferentes se distribuyen independientemente durante la formación de gametos." },
+        { question: "En el cruce Aa × Aa, la proporción fenotípica esperada si A domina es:", options: ["3:1", "1:2:1", "1:1", "9:3:3:1"], correct: 0, explanation: "Tres individuos con fenotipo dominante y uno con fenotipo recesivo." },
+        { question: "Un carácter recesivo se manifiesta solo cuando:", options: ["El individuo es homocigoto recesivo", "Hay un alelo dominante", "Está en heterocigosis", "No tiene genes"], correct: 0, explanation: "Necesita dos copias del alelo recesivo (aa)." },
+        { question: "El fenotipo es:", options: ["La manifestación observable del genotipo", "La combinación de alelos", "Solo el color de ojos", "El ADN"], correct: 0, explanation: "Resultado de la interacción entre genotipo y ambiente." },
+        { question: "Los genes se localizan en:", options: ["Cromosomas", "Ribosomas", "Membrana celular", "Pared celular"], correct: 0, explanation: "En el núcleo, los genes están organizados en cromosomas." },
+        { question: "La autofecundación de una planta heterocigota (Aa) produce gametos:", options: ["50% A, 50% a", "100% A", "25% A, 75% a", "Solo a"], correct: 0, explanation: "Segregación equitativa de los alelos." },
+        { question: "Un cuadro de Punnett permite:", options: ["Predecir proporciones genotípicas", "Medir la altura", "Observar cromosomas", "Contar células"], correct: 0, explanation: "Herramienta para cruzar gametos y visualizar posibles combinaciones." },
+        { question: "La codominancia ocurre cuando:", options: ["Ambos alelos se expresan simultáneamente", "Un alelo domina al otro", "No hay expresión", "Solo en plantas"], correct: 0, explanation: "Ejemplo: grupo sanguíneo AB, donde se expresan ambos antígenos." },
+        { question: "La herencia ligada al sexo se relaciona con cromosomas:", options: ["X e Y", "Autosomas", "Mitocondriales", "Ribosomales"], correct: 0, explanation: "Genes ubicados en los cromosomas sexuales." },
+        { question: "El daltonismo es un carácter:", options: ["Recesivo ligado al cromosoma X", "Dominante autosómico", "Solo en hombres", "Mitocondrial"], correct: 0, explanation: "Más frecuente en varones porque tienen un solo cromosoma X." },
+        { question: "Un individuo con genotipo AA se denomina:", options: ["Homocigoto dominante", "Heterocigoto", "Homocigoto recesivo", "Diploide"], correct: 0, explanation: "Dos alelos iguales y dominantes." },
+        { question: "La meiosis produce gametos con:", options: ["La mitad de la información genética", "El doble de cromosomas", "Igual número cromosómico", "Solo ADN mitocondrial"], correct: 0, explanation: "Reduce a la mitad el número de cromosomas (haploide)." },
+        { question: "En un cruce dihíbrido AaBb × AaBb, la proporción fenotípica 9:3:3:1 corresponde a:", options: ["Segunda ley de Mendel", "Herencia intermedia", "Ligamiento", "Mutación"], correct: 0, explanation: "Distribución independiente de dos caracteres." },
+        { question: "Las mutaciones génicas:", options: ["Cambian la secuencia de ADN", "Siempre son perjudiciales", "No afectan proteínas", "Ocurren solo en plantas"], correct: 0, explanation: "Fuente de variabilidad genética." },
+        { question: "El síndrome de Down es producido por:", options: ["Trisomía del par 21", "Deleción del cromosoma X", "Mutación puntual", "Infección"], correct: 0, explanation: "Aneuploidía: tres copias del cromosoma 21." },
+        { question: "La hemofilia es un trastorno:", options: ["Recesivo ligado al X", "Dominante", "Autosómico dominante", "Mitocondrial"], correct: 0, explanation: "Deficiencia de coagulación, más común en varones." },
+        { question: "El genotipo de una planta alta (Aa) cruzada con enana (aa) da descendencia:", options: ["50% altas, 50% enanas", "100% altas", "75% altas", "100% enanas"], correct: 0, explanation: "Cruce de prueba: Aa × aa → 50% Aa (altas) y 50% aa (enanas)." },
+        { question: "Un gen letal dominante:", options: ["Provoca la muerte en heterocigosis", "Solo mata en homocigosis recesiva", "No afecta", "Siempre es recesivo"], correct: 0, explanation: "Ejemplo: enfermedad de Huntington." },
+        { question: "La herencia poligénica es:", options: ["Controlada por varios genes", "Determinada por un solo gen", "Exclusiva de plantas", "Ligada al sexo"], correct: 0, explanation: "Ejemplo: altura, color de piel." },
+        { question: "Los gemelos monocigóticos provienen de:", options: ["Un mismo óvulo fecundado que se divide", "Dos óvulos fecundados distintos", "Clonación artificial", "Fecundación in vitro"], correct: 0, explanation: "Comparten 100% del ADN." },
+        { question: "Un árbol genealógico permite:", options: ["Analizar patrones de herencia familiar", "Medir la estatura", "Clasificar especies", "Secuenciar ADN"], correct: 0, explanation: "Herramienta para estudiar la transmisión de caracteres." },
+        { question: "La epistasis es:", options: ["Interacción donde un gen enmascara a otro", "Mezcla de razas", "Mutación cromosómica", "División celular"], correct: 0, explanation: "Un gen (epistático) suprime la expresión de otro (hipostático)." },
+        { question: "El número cromosómico de la especie humana es:", options: ["46 (23 pares)", "48", "44", "23"], correct: 0, explanation: "22 pares autosómicos + 1 par sexual (XX o XY)." },
+        { question: "La recombinación génica ocurre durante:", options: ["Meiosis (entrecruzamiento)", "Mitosis", "Traducción", "Replicación del ADN"], correct: 0, explanation: "Intercambio de fragmentos entre cromosomas homólogos." },
+        { question: "La ley de la segregación establece que:", options: ["Los alelos se separan durante la formación de gametos", "Los genes se mezclan", "La herencia es adquirida", "Todos los alelos son iguales"], correct: 0, explanation: "Cada gameto recibe un solo alelo de cada gen." },
+        { question: "El genotipo de un organismo diploide tiene:", options: ["Dos alelos por gen", "Un alelo", "Tres alelos", "Cromosomas sexuales solamente"], correct: 0, explanation: "Uno heredado de cada progenitor." },
+        { question: "Una enfermedad autosómica recesiva se manifiesta cuando:", options: ["El individuo tiene dos alelos mutados", "Tiene un solo alelo mutado", "Está en el cromosoma X", "Solo en mujeres"], correct: 0, explanation: "Ejemplo: fibrosis quística." }
+      ]
+    },
+    {
+      name: "Evolución y Selección Natural",
+      questions: [
+        { question: "La teoría de la evolución por selección natural fue propuesta por:", options: ["Charles Darwin", "Gregor Mendel", "Louis Pasteur", "Francis Crick"], correct: 0, explanation: "Junto con Alfred Wallace, Darwin explicó el mecanismo de la evolución." },
+        { question: "Las adaptaciones son:", options: ["Características que mejoran la supervivencia", "Mutaciones dañinas", "Cambios climáticos", "Enfermedades"], correct: 0, explanation: "Resultado de la selección natural a lo largo de generaciones." },
+        { question: "La evidencia fósil muestra:", options: ["Transiciones entre especies extintas y actuales", "Que las especies nunca cambian", "Que la Tierra es plana", "Solo extinciones"], correct: 0, explanation: "Los fósiles documentan la historia de la vida." },
+        { question: "La selección natural actúa sobre:", options: ["El fenotipo", "El genotipo directamente", "Los genes aislados", "El ambiente"], correct: 0, explanation: "Favorece los rasgos que ofrecen ventaja reproductiva." },
+        { question: "Las estructuras homólogas indican:", options: ["Ancestro común", "Función similar", "Convergencia evolutiva", "Mutación reciente"], correct: 0, explanation: "Mismo origen embrionario, diferente función (ej: brazo humano y ala de murciélago)." },
+        { question: "La especiación alopátrica ocurre por:", options: ["Aislamiento geográfico", "Diferencias de comportamiento", "Polinización", "Hibridación"], correct: 0, explanation: "Una barrera física separa poblaciones y divergen." },
+        { question: "La variabilidad genética surge por:", options: ["Mutaciones y recombinación", "Solo ambiente", "Clonación", "Extinción"], correct: 0, explanation: "Materia prima para la evolución." },
+        { question: "La selección artificial es realizada por:", options: ["Seres humanos", "Depredadores", "El clima", "Virus"], correct: 0, explanation: "Crianza selectiva de plantas y animales." },
+        { question: "La deriva génica es más notoria en:", options: ["Poblaciones pequeñas", "Grandes poblaciones", "Ecosistemas estables", "Selvas tropicales"], correct: 0, explanation: "Cambios aleatorios en frecuencias alélicas." },
+        { question: "El concepto de 'supervivencia del más apto' se refiere a:", options: ["Mayor éxito reproductivo", "Fuerza física", "Tamaño corporal", "Longevidad"], correct: 0, explanation: "Dejar más descendencia fértil." },
+        { question: "Las aletas de un delfín y de un tiburón son ejemplo de:", options: ["Evolución convergente", "Homología", "Deriva génica", "Mutación"], correct: 0, explanation: "Misma función, distinto origen evolutivo." },
+        { question: "La datación radiométrica usa isótopos como:", options: ["Carbono-14", "Oxígeno-16", "Nitrógeno", "Hierro"], correct: 0, explanation: "Para calcular la edad de fósiles." },
+        { question: "La resistencia bacteriana a antibióticos es ejemplo de:", options: ["Selección natural en acción", "Creación espontánea", "Involución", "Simbiogénesis"], correct: 0, explanation: "Sobreviven y se reproducen las bacterias resistentes." },
+        { question: "LUCA significa:", options: ["Último Ancestro Común Universal", "Primer ser humano", "Dinosaurio ancestral", "Bacteria actual"], correct: 0, explanation: "El organismo del que desciende toda la vida en la Tierra." },
+        { question: "Las islas Galápagos inspiraron a Darwin por sus:", options: ["Pinzones con picos adaptados", "Tortugas gigantes iguales", "Volcanes", "Playas"], correct: 0, explanation: "Radiación adaptativa de los pinzones." },
+        { question: "La evolución actúa sobre:", options: ["Poblaciones", "Individuos aislados", "Genes solos", "Una sola generación"], correct: 0, explanation: "Cambia las frecuencias génicas poblacionales." },
+        { question: "Una especie se define como:", options: ["Grupo de organismos que pueden reproducirse entre sí y dejar descendencia fértil", "Organismos del mismo color", "Todos los animales", "Seres del mismo género"], correct: 0, explanation: "Concepto biológico de especie." },
+        { question: "La extinción masiva del Cretácico eliminó a:", options: ["Dinosaurios no avianos", "Mamíferos", "Aves", "Plantas con flores"], correct: 0, explanation: "Impacto de un asteroide hace 66 millones de años." },
+        { question: "La biología molecular aporta evidencia evolutiva mediante:", options: ["Comparación de ADN y proteínas", "Fotos", "Textos antiguos", "Religión"], correct: 0, explanation: "Parentesco genético entre especies." },
+        { question: "Órganos vestigiales son:", options: ["Estructuras reducidas sin función aparente", "Adaptaciones recientes", "Homólogos", "Análogos"], correct: 0, explanation: "Ejemplo: apéndice humano, huesos pélvicos en ballenas." },
+        { question: "La selección estabilizadora:", options: ["Favorece fenotipos intermedios", "Favorece extremos", "Cambia la media", "No actúa"], correct: 0, explanation: "Reduce la variabilidad eliminando los extremos." },
+        { question: "El flujo génico es:", options: ["Movimiento de alelos entre poblaciones", "Mutación", "Selección natural", "Deriva"], correct: 0, explanation: "Migración de individuos que llevan sus genes." },
+        { question: "La especiación simpátrica ocurre:", options: ["Sin aislamiento geográfico", "Con barrera física", "Solo en islas", "Por deriva"], correct: 0, explanation: "Dentro de la misma área geográfica." },
+        { question: "La teoría sintética de la evolución integra:", options: ["Genética mendeliana y selección natural", "Solo selección natural", "Lamarckismo", "Creacionismo"], correct: 0, explanation: "Neodarwinismo: unifica varias disciplinas." },
+        { question: "Las extremidades de vertebrados (ala de murciélago, brazo humano) son:", options: ["Homólogas", "Análogas", "Vestigiales", "Convergentes"], correct: 0, explanation: "Mismo origen embrionario." },
+        { question: "La selección disruptiva:", options: ["Favorece fenotipos extremos", "Favorece intermedios", "Estabiliza", "No actúa"], correct: 0, explanation: "Puede conducir a especiación." },
+        { question: "La evolución es un cambio en:", options: ["Frecuencias alélicas en una población a lo largo del tiempo", "Individuos durante su vida", "Clima", "Solo morfología"], correct: 0, explanation: "Definición genética de evolución." },
+        { question: "Lamarck propuso:", options: ["Herencia de caracteres adquiridos", "Selección natural", "Deriva génica", "Mutacionismo"], correct: 0, explanation: "Uso y desuso de órganos." },
+        { question: "El aislamiento reproductivo puede ser:", options: ["Precigótico o postcigótico", "Solo geográfico", "Solo temporal", "No existe"], correct: 0, explanation: "Barreras que impiden el flujo génico." },
+        { question: "La coevolución es:", options: ["Evolución conjunta de dos especies que interactúan", "Evolución de una sola especie", "Extinción masiva", "Clonación"], correct: 0, explanation: "Ejemplo: planta y polinizador." }
+      ]
+    },
+    {
+      name: "Ecología y Ecosistemas",
+      questions: [
+        { question: "Un ecosistema está formado por:", options: ["Biocenosis (comunidad) y biotopo (ambiente físico)", "Solo animales", "Solo plantas", "La atmósfera"], correct: 0, explanation: "Componentes bióticos y abióticos interrelacionados." },
+        { question: "Los productores en un ecosistema son:", options: ["Organismos autótrofos (plantas, algas)", "Consumidores primarios", "Descomponedores", "Carnívoros"], correct: 0, explanation: "Fabrican su propio alimento mediante fotosíntesis." },
+        { question: "Una cadena trófica representa:", options: ["Flujo de energía y nutrientes", "Solo competencia", "Ciclo del agua", "Migraciones"], correct: 0, explanation: "Secuencia de quién come a quién." },
+        { question: "El nivel trófico de los herbívoros es:", options: ["Consumidores primarios", "Productores", "Descomponedores", "Carnívoros tope"], correct: 0, explanation: "Se alimentan directamente de productores." },
+        { question: "La biomasa se mide como:", options: ["Materia orgánica por unidad de superficie", "Número de especies", "Temperatura", "Humedad"], correct: 0, explanation: "Cantidad de materia viva." },
+        { question: "La sucesión ecológica es:", options: ["Cambio gradual de la comunidad en el tiempo", "Migración estacional", "Extinción masiva", "Ciclo lunar"], correct: 0, explanation: "Desde una comunidad pionera hasta un clímax." },
+        { question: "Los descomponedores cumplen el rol de:", options: ["Reciclar nutrientes", "Producir oxígeno", "Cazar presas", "Fijar nitrógeno"], correct: 0, explanation: "Hongos y bacterias descomponen materia orgánica." },
+        { question: "Una pirámide de energía muestra que la energía:", options: ["Disminuye en cada nivel trófico", "Aumenta en niveles superiores", "Es infinita", "No fluye"], correct: 0, explanation: "Solo ~10% pasa al siguiente nivel." },
+        { question: "El hábitat es:", options: ["Lugar donde vive una especie", "Su función en el ecosistema", "Su alimento", "Su depredador"], correct: 0, explanation: "Dirección física; el nicho es el rol." },
+        { question: "El mutualismo se caracteriza por:", options: ["Ambas especies se benefician", "Una se beneficia y la otra no es afectada", "Una perjudica a otra", "Competencia"], correct: 0, explanation: "Ejemplo: polinización." },
+        { question: "La biodiversidad incluye:", options: ["Diversidad de especies, genética y ecosistemas", "Solo número de animales", "Solo bosques", "Clima"], correct: 0, explanation: "Variedad de vida en todos los niveles." },
+        { question: "Un factor abiótico es:", options: ["Temperatura", "Depredador", "Planta", "Bacteria"], correct: 0, explanation: "Componentes no vivos del ecosistema." },
+        { question: "El efecto invernadero natural:", options: ["Mantiene la temperatura del planeta", "Enfría la Tierra", "No existe", "Solo lo causa el ser humano"], correct: 0, explanation: "Gases como CO₂ retienen calor." },
+        { question: "La eutrofización es:", options: ["Exceso de nutrientes en cuerpos de agua", "Falta de oxígeno", "Deforestación", "Desertificación"], correct: 0, explanation: "Provoca proliferación de algas y disminución de oxígeno." },
+        { question: "La capacidad de carga es:", options: ["Población máxima que un ambiente puede sostener", "Número de autos", "Volumen de agua", "Altura de árboles"], correct: 0, explanation: "Límite de recursos disponibles." },
+        { question: "La relación depredador-presa regula:", options: ["Tamaño poblacional", "Solo la presa", "Clima", "Fotosíntesis"], correct: 0, explanation: "Control biológico." },
+        { question: "La huella ecológica mide:", options: ["Impacto humano sobre los recursos", "Tamaño de un zapato", "Número de especies", "Edad de los árboles"], correct: 0, explanation: "Superficie necesaria para sostener el consumo." },
+        { question: "Los ciclos biogeoquímicos reciclan:", options: ["Materia", "Energía", "Solo agua", "Luz solar"], correct: 0, explanation: "Carbono, nitrógeno, fósforo, etc." },
+        { question: "La principal fuente de energía de los ecosistemas es:", options: ["El sol", "El viento", "El agua", "Los volcanes"], correct: 0, explanation: "Captada por fotosíntesis." },
+        { question: "Una especie clave es aquella que:", options: ["Tiene un efecto desproporcionado en su ecosistema", "Es la más abundante", "No interactúa", "Es pequeña"], correct: 0, explanation: "Ejemplo: lobo en Yellowstone." },
+        { question: "La red trófica es:", options: ["Conjunto de cadenas tróficas interconectadas", "Una sola cadena", "Pirámide de números", "Ciclo del agua"], correct: 0, explanation: "Representación más realista del flujo de energía." },
+        { question: "El nitrógeno atmosférico es fijado por:", options: ["Bacterias", "Hongos", "Plantas", "Animales"], correct: 0, explanation: "Ciclo del nitrógeno: Rhizobium, Azotobacter." },
+        { question: "La productividad primaria bruta es:", options: ["Energía total fijada por fotosíntesis", "Energía neta", "Respiración", "Biomasa"], correct: 0, explanation: "PPB = energía lumínica convertida en materia orgánica." },
+        { question: "Un nicho ecológico es:", options: ["Función de la especie en el ecosistema", "Lugar donde vive", "Solo alimentación", "Solo reproducción"], correct: 0, explanation: "Rol integral: recursos, interacciones, condiciones." },
+        { question: "La competencia interespecífica ocurre entre:", options: ["Individuos de diferentes especies", "Misma especie", "Solo plantas", "Solo animales"], correct: 0, explanation: "Por recursos limitados." },
+        { question: "El fitoplancton en el océano es:", options: ["Productor", "Consumidor primario", "Descomponedor", "Carnívoro"], correct: 0, explanation: "Base de la cadena trófica marina." },
+        { question: "La desertificación es causada por:", options: ["Sobrepastoreo y deforestación", "Solo cambio climático", "Exceso de agua", "Terremotos"], correct: 0, explanation: "Degradación de tierras productivas." },
+        { question: "Los biomas se definen principalmente por:", options: ["Clima y vegetación dominante", "Solo fauna", "Altitud", "Latitud únicamente"], correct: 0, explanation: "Grandes regiones ecológicas." },
+        { question: "La relación de comensalismo:", options: ["Uno se beneficia, el otro no es afectado", "Ambos se benefician", "Uno perjudica", "Competencia"], correct: 0, explanation: "Ejemplo: rémora y tiburón." },
+        { question: "El ciclo del carbono incluye:", options: ["Fotosíntesis y respiración", "Solo respiración", "Solo combustión", "Erosión"], correct: 0, explanation: "Intercambio entre atmósfera, océanos y seres vivos." }
+      ]
+    },
+    {
+      name: "Biología Celular y Molecular",
+      questions: [
+        { question: "La unidad básica de la vida es:", options: ["La célula", "El átomo", "El tejido", "El órgano"], correct: 0, explanation: "Todos los seres vivos están formados por células." },
+        { question: "¿Qué orgánulo es responsable de la respiración celular?", options: ["Mitocondria", "Ribosoma", "Aparato de Golgi", "Lisosoma"], correct: 0, explanation: "Produce ATP mediante la oxidación de nutrientes." },
+        { question: "El ADN se encuentra principalmente en:", options: ["El núcleo", "Los ribosomas", "La membrana plasmática", "El citoplasma exclusivamente"], correct: 0, explanation: "El ADN nuclear contiene la información genética." },
+        { question: "La síntesis de proteínas ocurre en:", options: ["Ribosomas", "Mitocondrias", "Cloroplastos", "Vacuolas"], correct: 0, explanation: "Traducen el ARN mensajero a proteínas." },
+        { question: "¿Qué función tiene la membrana plasmática?", options: ["Regular el paso de sustancias", "Almacenar agua", "Realizar fotosíntesis", "Producir energía"], correct: 0, explanation: "Es semipermeable y protege la célula." },
+        { question: "El proceso de ósmosis es:", options: ["Movimiento de agua a través de una membrana semipermeable", "Transporte activo de iones", "Difusión de gases", "Fagocitosis"], correct: 0, explanation: "El agua se mueve desde donde hay menos solutos hacia donde hay más." },
+        { question: "La mitosis produce:", options: ["Dos células hijas idénticas", "Cuatro células diferentes", "Gametos", "Células haploides"], correct: 0, explanation: "División celular para crecimiento y reparación." },
+        { question: "La meiosis es necesaria para:", options: ["La formación de gametos", "El crecimiento", "La reparación de tejidos", "La duplicación del ADN"], correct: 0, explanation: "Reduce el número cromosómico a la mitad." },
+        { question: "¿Qué es un gen?", options: ["Segmento de ADN que codifica una proteína", "Todo el ADN de un organismo", "Un cromosoma entero", "Una célula"], correct: 0, explanation: "Unidad de información hereditaria." },
+        { question: "La clorofila se encuentra en:", options: ["Cloroplastos", "Mitocondrias", "Núcleo", "Ribosomas"], correct: 0, explanation: "Pigmento fotosintético en plantas y algas." },
+        { question: "Los ácidos nucleicos (ADN y ARN) están formados por:", options: ["Nucleótidos", "Aminoácidos", "Monosacáridos", "Ácidos grasos"], correct: 0, explanation: "Cada nucleótido tiene base nitrogenada, azúcar y fosfato." },
+        { question: "La replicación del ADN es:", options: ["Semiconservativa", "Conservativa", "Dispersiva", "Aleatoria"], correct: 0, explanation: "Cada hebra sirve de molde para una nueva." },
+        { question: "El ARN mensajero (ARNm):", options: ["Lleva la información del ADN a los ribosomas", "Forma parte de los ribosomas", "Transporta aminoácidos", "Es idéntico al ADN"], correct: 0, explanation: "Transcripción: copia del gen." },
+        { question: "¿Qué es una mutación?", options: ["Cambio en la secuencia de ADN", "Duplicación celular", "Síntesis de proteínas", "Fotosíntesis"], correct: 0, explanation: "Puede ser génica, cromosómica o genómica." },
+        { question: "La fotosíntesis convierte:", options: ["Energía lumínica en energía química", "ATP en glucosa", "Oxígeno en dióxido de carbono", "Agua en hidrógeno"], correct: 0, explanation: "6CO₂ + 6H₂O + luz → C₆H₁₂O₆ + 6O₂." },
+        { question: "Los orgánulos que digieren desechos celulares son:", options: ["Lisosomas", "Ribosomas", "Mitocondrias", "Aparato de Golgi"], correct: 0, explanation: "Contienen enzimas hidrolíticas." },
+        { question: "El citoesqueleto:", options: ["Mantiene la forma celular y permite el movimiento", "Almacena nutrientes", "Realiza fotosíntesis", "Protege el núcleo"], correct: 0, explanation: "Red de filamentos proteicos." },
+        { question: "La pared celular está presente en:", options: ["Células vegetales", "Células animales", "Todas las células", "Solo bacterias"], correct: 0, explanation: "Proporciona rigidez y protección." },
+        { question: "El transporte activo requiere:", options: ["Energía (ATP)", "Difusión simple", "Gradiente de concentración a favor", "Solo agua"], correct: 0, explanation: "Movimiento contra gradiente, mediante bombas." },
+        { question: "La endocitosis es:", options: ["Ingreso de partículas grandes a la célula", "Salida de desechos", "Difusión de agua", "Respiración celular"], correct: 0, explanation: "La membrana engloba el material." },
+        { question: "Los cromosomas se condensan durante:", options: ["La mitosis", "La interfase", "La traducción", "La fotosíntesis"], correct: 0, explanation: "Se hacen visibles en la división celular." },
+        { question: "¿Quién propuso la teoría celular?", options: ["Schleiden y Schwann", "Darwin", "Mendel", "Watson y Crick"], correct: 0, explanation: "Todos los seres vivos están compuestos por células." },
+        { question: "La respiración anaeróbica produce:", options: ["Menos ATP que la aeróbica", "Más ATP", "Igual ATP", "No produce energía"], correct: 0, explanation: "Fermentación: no usa oxígeno, genera ácido láctico o etanol." },
+        { question: "Las enzimas son:", options: ["Catalizadores biológicos (proteínas)", "Lípidos", "Carbohidratos", "Ácidos nucleicos"], correct: 0, explanation: "Aceleran reacciones químicas." },
+        { question: "El nucléolo se encarga de:", options: ["Sintetizar ARN ribosómico", "Almacenar ADN", "Producir ATP", "Digerir proteínas"], correct: 0, explanation: "Dentro del núcleo, forma ribosomas." },
+        { question: "¿Cuál es la molécula energética de la célula?", options: ["ATP (adenosín trifosfato)", "ADN", "Glucosa", "NADH"], correct: 0, explanation: "Moneda energética universal." },
+        { question: "La traducción convierte:", options: ["ARNm en proteína", "ADN en ARNm", "Proteína en ADN", "Glucosa en ATP"], correct: 0, explanation: "Los ribosomas leen el código y ensamblan aminoácidos." },
+        { question: "Los cloroplastos y las mitocondrias tienen en común:", options: ["ADN propio y doble membrana", "Realizar fotosíntesis", "Producir glucosa", "Estar en células animales"], correct: 0, explanation: "Evidencia de origen endosimbiótico." },
+        { question: "El retículo endoplasmático rugoso tiene:", options: ["Ribosomas adheridos", "Enzimas digestivas", "Clorofila", "ADN"], correct: 0, explanation: "Sintetiza y transporta proteínas." },
+        { question: "La apoptosis es:", options: ["Muerte celular programada", "División celular", "Inflamación", "Infección"], correct: 0, explanation: "Proceso normal de eliminación de células." }
+      ]
+    }
+  ];
+
+  var currentTopic = null;
+  var selectedQuestions = [];
+  var currentQuestionIndex = 0;
+  var score = 0;
+  var timerInterval = null;
+  var timeLeft = 20;
+  var userAnswers = [];
+
+  var topicButtons = document.getElementById("topic-buttons");
+  var quizScreen = document.getElementById("quiz-screen");
+  var resultScreen = document.getElementById("result-screen");
+  var subjectScreen = document.getElementById("subject-screen");
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+  }
+
+  function renderTopics() {
+    while (topicButtons.firstChild) { topicButtons.removeChild(topicButtons.firstChild); }
+    for (var i = 0; i < topics.length; i++) {
+      var btn = document.createElement("button");
+      btn.textContent = topics[i].name;
+      btn.onclick = (function(idx) { return function() { startQuiz(idx); }; })(i);
+      topicButtons.appendChild(btn);
+    }
+  }
+
+  function startQuiz(index) {
+    currentTopic = topics[index];
+    var allQuestions = currentTopic.questions.slice();
+    shuffleArray(allQuestions);
+    selectedQuestions = allQuestions.slice(0, 20);
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    subjectScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    resultScreen.classList.add("hidden");
+    document.getElementById("snoopy-message").textContent = "¡Tú puedes!";
+    document.getElementById("snoopy-emoji").textContent = "🐶";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (currentQuestionIndex >= selectedQuestions.length) { endQuiz(); return; }
+    var q = selectedQuestions[currentQuestionIndex];
+    document.getElementById("question-text").textContent = q.question;
+    var optionsContainer = document.getElementById("options-container");
+    while (optionsContainer.firstChild) { optionsContainer.removeChild(optionsContainer.firstChild); }
+    document.getElementById("feedback").classList.add("hidden");
+    document.getElementById("next-btn").classList.add("hidden");
+
+    var letters = ["A", "B", "C", "D"];
+    var optionsData = [];
+    for (var i = 0; i < q.options.length; i++) { optionsData.push({ text: q.options[i], originalIndex: i }); }
+    shuffleArray(optionsData);
+
+    for (var pos = 0; pos < optionsData.length; pos++) {
+      var opt = optionsData[pos];
+      var btn = document.createElement("button");
+      btn.className = "option-btn";
+      var letterSpan = document.createElement("span");
+      letterSpan.className = "option-letter";
+      letterSpan.textContent = letters[pos];
+      btn.appendChild(letterSpan);
+      btn.appendChild(document.createTextNode(" " + opt.text));
+      btn.dataset.originalIndex = opt.originalIndex;
+      btn.onclick = (function(idx) { return function() { handleAnswer(idx); }; })(parseInt(opt.originalIndex));
+      optionsContainer.appendChild(btn);
+    }
+
+    document.getElementById("question-counter").textContent = "Pregunta " + (currentQuestionIndex + 1) + "/" + selectedQuestions.length;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    document.getElementById("progress-bar").style.width = ((currentQuestionIndex / selectedQuestions.length) * 100) + "%";
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 20;
+    document.getElementById("timer-display").textContent = timeLeft + "s";
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById("timer-display").textContent = timeLeft + "s";
+      if (timeLeft <= 0) { clearInterval(timerInterval); timeUp(); }
+    }, 1000);
+  }
+
+  function timeUp() {
+    var q = selectedQuestions[currentQuestionIndex];
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      if (parseInt(buttons[i].dataset.originalIndex) === q.correct) { buttons[i].classList.add("correct"); }
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    fb.innerHTML = "⏰ ¡Se acabó el tiempo!<br><strong>Respuesta correcta:</strong> " + q.options[q.correct] + "<br><em>" + q.explanation + "</em>";
+    userAnswers.push({ question: q.question, correct: false });
+    document.getElementById("next-btn").classList.remove("hidden");
+    document.getElementById("snoopy-message").textContent = "¡No te rindas!";
+  }
+
+  function handleAnswer(selectedIdx) {
+    clearInterval(timerInterval);
+    var q = selectedQuestions[currentQuestionIndex];
+    var isCorrect = (selectedIdx === q.correct);
+    if (isCorrect) score++;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      var idx = parseInt(buttons[i].dataset.originalIndex);
+      if (idx === q.correct) buttons[i].classList.add("correct");
+      if (idx === selectedIdx && !isCorrect) buttons[i].classList.add("incorrect");
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    if (isCorrect) {
+      fb.innerHTML = "✅ ¡Correcto!<br><em>" + q.explanation + "</em>";
+    } else {
+      fb.innerHTML = "❌ Incorrecto. La respuesta correcta es: <strong>" + q.options[q.correct] + "</strong><br><em>" + q.explanation + "</em>";
+    }
+    userAnswers.push({ question: q.question, correct: isCorrect });
+    document.getElementById("snoopy-message").textContent = isCorrect ? "¡Bien hecho!" : "¡Sigue intentando!";
+    document.getElementById("snoopy-emoji").textContent = isCorrect ? "🐶❤️" : "🐶💬";
+    document.getElementById("next-btn").classList.remove("hidden");
+  }
+
+  function nextQuestion() { currentQuestionIndex++; showQuestion(); }
+
+  function endQuiz() {
+    clearInterval(timerInterval);
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    document.getElementById("final-score").textContent = score + "/" + selectedQuestions.length;
+    var pct = score / selectedQuestions.length;
+    var medal, msg;
+    if (pct >= 0.9) { medal = "🏆"; msg = "¡Excelente! Dominas la Biología."; }
+    else if (pct >= 0.7) { medal = "🥇"; msg = "¡Muy bien! Sigue así."; }
+    else if (pct >= 0.5) { medal = "🥈"; msg = "No está mal. Repasa los errores."; }
+    else { medal = "📚"; msg = "Sigue practicando. ¡Cada error es aprendizaje!"; }
+    document.getElementById("medal-emoji").textContent = medal;
+    document.getElementById("result-message").textContent = msg;
+    document.getElementById("review-container").classList.add("hidden");
+    while (document.getElementById("review-container").firstChild) {
+      document.getElementById("review-container").removeChild(document.getElementById("review-container").firstChild);
+    }
+  }
+
+  function showReview() {
+    var container = document.getElementById("review-container");
+    container.classList.toggle("hidden");
+    if (!container.classList.contains("hidden")) {
+      while (container.firstChild) container.removeChild(container.firstChild);
+      for (var i = 0; i < userAnswers.length; i++) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = "<strong>" + (i+1) + ".</strong> " + userAnswers[i].question + " " + (userAnswers[i].correct ? "✅" : "❌");
+        container.appendChild(div);
+      }
+    }
+  }
+
+  function restartGame() {
+    resultScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+  }
+
+  renderTopics();
+</script>
+</body>
+</html>
